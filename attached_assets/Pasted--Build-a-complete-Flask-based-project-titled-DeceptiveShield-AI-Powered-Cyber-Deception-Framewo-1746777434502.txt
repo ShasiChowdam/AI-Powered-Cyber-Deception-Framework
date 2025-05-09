@@ -1,0 +1,91 @@
+📌 Build a complete Flask-based project titled **DeceptiveShield: AI-Powered Cyber Deception Framework**.
+
+🎯 Objective:
+Create a fake-vulnerability simulation system that mimics weak entry points (like login, admin panel, and SQL input) to deceive attackers, log their activities, analyze them using machine learning, assign risk scores, and display data in a secure admin dashboard. This system is designed for research, testing, and education in cybersecurity deception.
+
+---
+
+🔐 Functionality Requirements:
+
+1. **Fake Login Page (`/login`)**
+   - Accepts any credentials (no actual user validation).
+   - Logs all login attempts with:
+     - IP address
+     - Timestamp
+     - Input fields
+     - User-Agent
+   - Detect brute-force attacks by tracking repeated attempts from same IP.
+   - Redirect attacker to a fake admin panel with a dummy message or error.
+
+2. **Fake SQL Injection Page (`/query`)**
+   - A form that mimics SQL query input.
+   - Detect and log SQL injection patterns (`' OR 1=1`, `--`, etc.).
+   - Provide fake response (e.g., simulated DB error or table output).
+
+3. **Fake Admin Panel (`/fake-admin`)**
+   - Mimics a real admin area with buttons like "Server Logs", "User DB", etc.
+   - Clicking these logs the interaction but doesn’t perform real functions.
+   - Designed to deceive and track attackers further.
+
+4. **Logging System**
+   - Log all interactions from fake pages into a SQLite database.
+   - Log fields: IP, timestamp, endpoint visited, inputs, user-agent.
+
+5. **AI-Based Risk Analysis (`classifier.py`)**
+   - Use a trained or simulated Scikit-learn model.
+   - Extract features: number of failed logins, frequency, suspicious inputs.
+   - Assign a risk score to each IP (0–100).
+   - Mark high-risk scores (e.g., >70) visually in the dashboard.
+
+6. **Real Admin Dashboard (`/dashboard`)**
+   - Accessible only to the actual admin (use session check or simple password).
+   - View logs in a sortable/filterable table.
+   - Display graphs:
+     - Attack type distribution (bar chart)
+     - Risk score trends (line chart or heatmap)
+     - Most targeted endpoints (pie chart)
+   - Provide export buttons for CSV/PDF reports.
+   - Highlight high-risk entries in red or warning colors.
+
+7. **Real-Time Alerts**
+   - Send alert via email or webhook (e.g., Discord) if high-risk behavior is detected.
+
+8. **Project Structure (follow strictly):**
+
+deceptive_shield/
+├── static/                   # CSS, JS, icons
+├── templates/                # HTML pages
+├── app.py                    # Main Flask app
+├── routes.py                 # All endpoint logic
+├── models.py                 # SQLite schema
+├── logger.py                 # Logging utilities
+├── classifier.py             # ML model + scoring
+├── helpers.py                # Misc utilities
+├── instance/
+│   └── attack_logs.db
+├── model/
+│   └── attack_model.pkl
+├── requirements.txt
+└── README.md
+
+---
+
+🎨 UI Requirements:
+- You can create your own custom UI.
+- It should look professional and match a **cybersecurity/military-style theme** (dark mode preferred).
+- Use HTML/CSS/Bootstrap (no TSX or frontend frameworks).
+- Keep UI intuitive and responsive.
+- Dashboard should present visual analytics clearly.
+
+---
+
+🧠 Constraints:
+- No React/TSX
+- No real authentication or port services
+- Fake pages must act as traps, not real logins
+
+📦 Output Expectations:
+- Provide all code files according to the structure above
+- Full Flask app that runs end-to-end on Replit
+- Ready to export and use in PyCharm
+
