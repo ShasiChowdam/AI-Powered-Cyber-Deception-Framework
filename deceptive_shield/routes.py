@@ -45,7 +45,7 @@ def register_routes(app):
                 # Return JS to open dashboard in new tab and stay on login page
                 return render_template('redirect_dashboard.html')
             else:
-                # Redirect to fake admin panel for non-admins or failed attempts
+                # Redirect to admin panel for non-admins or failed attempts
                 return redirect(url_for('fake_admin'))
             
         return render_template('login.html')
@@ -96,9 +96,9 @@ def register_routes(app):
                     
         return render_template('query.html', result=result, error=error)
 
-    @app.route('/fake-admin')
+    @app.route('/admin-panel')
     def fake_admin():
-        """Fake admin panel"""
+        """Admin panel (honeypot)"""
         # Get the most recent login attempt for this IP (for realism)
         ip_address = get_client_ip(request)
         recent_login = AttackLog.query.filter_by(
@@ -117,16 +117,16 @@ def register_routes(app):
         # Pass login info to the template to display
         return render_template('fake_admin.html', username=username)
     
-    @app.route('/fake-admin/logs')
+    @app.route('/admin-panel/logs')
     def fake_admin_logs():
-        """Fake server logs page"""
+        """Server logs page (honeypot)"""
         # Log the interaction
         ip_address = get_client_ip(request)
         user_agent = request.headers.get('User-Agent', '')
         
         log_interaction(
             ip_address=ip_address,
-            endpoint='/fake-admin/logs',
+            endpoint='/admin-panel/logs',
             input_data='{}',
             user_agent=user_agent
         )
@@ -147,16 +147,16 @@ def register_routes(app):
                 
         return render_template('fake_admin.html', section='logs', username=username)
     
-    @app.route('/fake-admin/users')
+    @app.route('/admin-panel/users')
     def fake_admin_users():
-        """Fake user database page"""
+        """User database page (honeypot)"""
         # Log the interaction
         ip_address = get_client_ip(request)
         user_agent = request.headers.get('User-Agent', '')
         
         log_interaction(
             ip_address=ip_address,
-            endpoint='/fake-admin/users',
+            endpoint='/admin-panel/users',
             input_data='{}',
             user_agent=user_agent
         )
@@ -177,16 +177,16 @@ def register_routes(app):
                 
         return render_template('fake_admin.html', section='users', username=username)
     
-    @app.route('/fake-admin/settings')
+    @app.route('/admin-panel/settings')
     def fake_admin_settings():
-        """Fake settings page"""
+        """Settings page (honeypot)"""
         # Log the interaction
         ip_address = get_client_ip(request)
         user_agent = request.headers.get('User-Agent', '')
         
         log_interaction(
             ip_address=ip_address,
-            endpoint='/fake-admin/settings',
+            endpoint='/admin-panel/settings',
             input_data='{}',
             user_agent=user_agent
         )

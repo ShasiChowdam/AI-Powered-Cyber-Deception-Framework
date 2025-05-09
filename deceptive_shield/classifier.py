@@ -61,8 +61,12 @@ def extract_features(ip_stats, endpoint, input_data):
     
     # Get time features
     now = datetime.now(IST)
-    minutes_since_first_seen = (now - ip_stats.first_seen).total_seconds() / 60 if ip_stats.first_seen else 0
-    minutes_since_last_seen = (now - ip_stats.last_seen).total_seconds() / 60 if ip_stats.last_seen else 0
+    # Convert datetime objects to have the same timezone if needed
+    first_seen = ip_stats.first_seen.replace(tzinfo=IST) if ip_stats.first_seen and not ip_stats.first_seen.tzinfo else ip_stats.first_seen
+    last_seen = ip_stats.last_seen.replace(tzinfo=IST) if ip_stats.last_seen and not ip_stats.last_seen.tzinfo else ip_stats.last_seen
+    
+    minutes_since_first_seen = (now - first_seen).total_seconds() / 60 if first_seen else 0
+    minutes_since_last_seen = (now - last_seen).total_seconds() / 60 if last_seen else 0
     
     # Get recent activity count (logs in the last hour)
     one_hour_ago = now - timedelta(hours=1)
