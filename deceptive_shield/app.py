@@ -5,6 +5,9 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+# Ensure instance directory exists
+os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'instance'), exist_ok=True)
+
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
 
@@ -20,13 +23,11 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SESSION_SECRET", "deceptive_shield_secret_key")
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)  # needed for url_for to generate with https
 
-# Configure the PostgreSQL database
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
+# Configure the SQLite database
+app.instance_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'instance')
+db_path = os.path.join(app.instance_path, 'attack_logs.db')
+app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-    "pool_recycle": 300,
-    "pool_pre_ping": True,
-}
 
 # Initialize SQLAlchemy with the app
 db.init_app(app)
