@@ -60,7 +60,7 @@ def extract_features(ip_stats, endpoint, input_data):
         input_dict = input_data
     
     # Get time features
-    now = datetime.utcnow()
+    now = datetime.now(IST)
     minutes_since_first_seen = (now - ip_stats.first_seen).total_seconds() / 60 if ip_stats.first_seen else 0
     minutes_since_last_seen = (now - ip_stats.last_seen).total_seconds() / 60 if ip_stats.last_seen else 0
     
