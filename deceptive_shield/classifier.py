@@ -31,7 +31,7 @@ SQL_INJECTION_PATTERNS = [
 ATTACK_TYPES = {
     "/login": "Brute Force Login",
     "/query": "SQL Injection",
-    "/fake-admin": "Admin Interface Probing",
+    "/admin-panel": "Admin Interface Probing",
     "default": "Unknown Attack"
 }
 
@@ -114,7 +114,7 @@ def extract_features(ip_stats, endpoint, input_data):
         sql_injection_score,
         login_score,
         admin_score,
-        1 if '/fake-admin' in endpoint else 0
+        1 if '/admin-panel' in endpoint else 0
     ]
     
     return features

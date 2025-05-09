@@ -86,7 +86,7 @@ def get_attack_stats():
             attack_type = "Brute Force Login"
         elif '/query' in log.endpoint:
             attack_type = "SQL Injection"
-        elif '/fake-admin' in log.endpoint:
+        elif '/admin-panel' in log.endpoint:
             attack_type = "Admin Interface Probing"
         else:
             attack_type = "Unknown"

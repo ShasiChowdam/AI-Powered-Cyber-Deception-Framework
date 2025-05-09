@@ -42,7 +42,7 @@ def log_interaction(ip_address, endpoint, input_data, user_agent):
             ip_stats.login_attempts = (ip_stats.login_attempts or 0) + 1
         elif endpoint == '/query':
             ip_stats.sql_attempts = (ip_stats.sql_attempts or 0) + 1
-        elif '/fake-admin' in endpoint:
+        elif '/admin-panel' in endpoint:
             ip_stats.admin_visits = (ip_stats.admin_visits or 0) + 1
             
         # Calculate risk score
