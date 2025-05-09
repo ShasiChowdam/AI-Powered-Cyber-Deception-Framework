@@ -4,7 +4,7 @@ import logging
 from datetime import datetime
 from flask import render_template, request, redirect, url_for, session, jsonify, flash
 from deceptive_shield.models import AttackLog, AdminUser
-from deceptive_shield.app import db
+from deceptive_shield import db
 from deceptive_shield.logger import log_interaction
 from deceptive_shield.classifier import analyze_risk, get_attack_type, get_risk_label
 from deceptive_shield.helpers import get_client_ip, is_sql_injection, get_attack_stats

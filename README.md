@@ -37,7 +37,7 @@ Follow these steps to set up and run the project locally:
 
 3. **Install Dependencies**:
    ```
-   pip install flask flask-login flask-sqlalchemy flask-wtf email-validator numpy scikit-learn
+   pip install flask flask-login flask-sqlalchemy flask-wtf email-validator numpy scikit-learn python-dotenv
    ```
 
 4. **Initialize the Database**:
@@ -48,6 +48,10 @@ Follow these steps to set up and run the project locally:
 
 5. **Run the Application**:
    ```
+   # Using Flask directly with the environment variables from .flaskenv
+   flask run
+
+   # Or using Python directly
    python run.py
    ```
    The application will be accessible at `http://localhost:5000`
@@ -64,8 +68,9 @@ CyberDeceptionShield/
 ├── main.py                         # Application entry point
 ├── run.py                          # Alternative entry point for local development
 ├── initialize_db.py                # Database initialization script
+├── .flaskenv                       # Flask environment configuration
 ├── deceptive_shield/
-│   ├── app.py                      # Flask app configuration
+│   ├── __init__.py                 # Flask app factory pattern implementation
 │   ├── models.py                   # Database models
 │   ├── routes.py                   # Application routes
 │   ├── helpers.py                  # Utility functions
@@ -89,6 +94,16 @@ CyberDeceptionShield/
 │       ├── query.html              # Fake SQL query page
 │       └── redirect_dashboard.html # Dashboard redirect
 ```
+
+## Application Structure Explanation
+
+The application follows the Flask factory pattern for better organization and testability:
+
+- `deceptive_shield/__init__.py`: Contains the `create_app()` function that initializes and configures the Flask app
+- `deceptive_shield/models.py`: Defines SQLAlchemy models for the database tables
+- `deceptive_shield/routes.py`: Contains all route definitions organized using a registration function
+- `main.py` and `run.py`: Entry points that call the `create_app()` function to start the application
+- `.flaskenv`: Provides environment variables for Flask when using the `flask run` command
 
 ## Important Notes
 

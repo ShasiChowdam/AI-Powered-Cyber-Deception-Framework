@@ -2,11 +2,15 @@ import os
 import sqlite3
 from datetime import datetime
 
+# Get the absolute path to the instance directory
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+INSTANCE_DIR = os.path.join(BASE_DIR, 'deceptive_shield', 'instance')
+
 # Ensure instance directory exists
-os.makedirs('deceptive_shield/instance', exist_ok=True)
+os.makedirs(INSTANCE_DIR, exist_ok=True)
 
 # Path to the SQLite database
-db_path = 'deceptive_shield/instance/attack_logs.db'
+db_path = os.path.join(INSTANCE_DIR, 'attack_logs.db')
 
 # Delete existing database if it exists
 if os.path.exists(db_path):

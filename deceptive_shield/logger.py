@@ -2,7 +2,7 @@ import json
 import logging
 from datetime import datetime
 from flask import current_app
-from deceptive_shield.app import db
+from deceptive_shield import db
 from deceptive_shield.models import AttackLog, IPStats, IST
 from deceptive_shield.classifier import analyze_risk
 

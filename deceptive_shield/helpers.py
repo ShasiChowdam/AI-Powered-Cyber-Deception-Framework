@@ -2,7 +2,7 @@ import re
 import json
 from datetime import datetime, timedelta
 from flask import request
-from deceptive_shield.app import db
+from deceptive_shield import db
 from deceptive_shield.models import AttackLog, IPStats, AdminUser, IST
 
 def get_client_ip(request):

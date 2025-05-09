@@ -5,7 +5,7 @@ import pickle
 import os
 from datetime import datetime, timedelta
 from sklearn.ensemble import RandomForestClassifier
-from deceptive_shield.app import db
+from deceptive_shield import db
 from deceptive_shield.models import AttackLog, IPStats, IST
 
 # Dictionary of SQL injection patterns
