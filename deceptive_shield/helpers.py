@@ -3,7 +3,7 @@ import json
 from datetime import datetime, timedelta
 from flask import request
 from deceptive_shield.app import db
-from deceptive_shield.models import AttackLog, IPStats, AdminUser
+from deceptive_shield.models import AttackLog, IPStats, AdminUser, IST
 
 def get_client_ip(request):
     """
@@ -62,7 +62,7 @@ def get_attack_stats():
         Dictionary of attack statistics
     """
     # Time periods
-    now = datetime.utcnow()
+    now = datetime.now(IST)
     one_day_ago = now - timedelta(days=1)
     one_week_ago = now - timedelta(days=7)
     

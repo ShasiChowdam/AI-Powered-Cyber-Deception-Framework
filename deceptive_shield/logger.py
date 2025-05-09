@@ -3,7 +3,7 @@ import logging
 from datetime import datetime
 from flask import current_app
 from deceptive_shield.app import db
-from deceptive_shield.models import AttackLog, IPStats
+from deceptive_shield.models import AttackLog, IPStats, IST
 from deceptive_shield.classifier import analyze_risk
 
 def log_interaction(ip_address, endpoint, input_data, user_agent):
@@ -31,11 +31,11 @@ def log_interaction(ip_address, endpoint, input_data, user_agent):
             # First time seeing this IP
             ip_stats = IPStats()
             ip_stats.ip_address = ip_address
-            ip_stats.first_seen = datetime.utcnow()
-            ip_stats.last_seen = datetime.utcnow()
+            ip_stats.first_seen = datetime.now(IST)
+            ip_stats.last_seen = datetime.now(IST)
         else:
             # Update last seen time
-            ip_stats.last_seen = datetime.utcnow()
+            ip_stats.last_seen = datetime.now(IST)
         
         # Increment counters based on endpoint - handle None values
         if endpoint == '/login':
