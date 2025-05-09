@@ -17,7 +17,7 @@ def register_routes(app):
 
     @app.route('/login', methods=['GET', 'POST'])
     def login():
-        """Fake login page to trap attackers"""
+        """Universal login page - serves both admins and honeypot targets"""
         if request.method == 'POST':
             username = request.form.get('username', '')
             password = request.form.get('password', '')
@@ -36,8 +36,17 @@ def register_routes(app):
                 user_agent=user_agent
             )
             
-            # Redirect to fake admin panel (always "succeeds")
-            return redirect(url_for('fake_admin'))
+            # Check if this is a valid admin login
+            admin = AdminUser.query.filter_by(username=username).first()
+            
+            if admin and admin.check_password(password):
+                # Set admin session - will be used to check authorization
+                session['admin_logged_in'] = True
+                # Return JS to open dashboard in new tab and stay on login page
+                return render_template('redirect_dashboard.html')
+            else:
+                # Redirect to fake admin panel for non-admins or failed attempts
+                return redirect(url_for('fake_admin'))
             
         return render_template('login.html')
 
@@ -90,7 +99,23 @@ def register_routes(app):
     @app.route('/fake-admin')
     def fake_admin():
         """Fake admin panel"""
-        return render_template('fake_admin.html')
+        # Get the most recent login attempt for this IP (for realism)
+        ip_address = get_client_ip(request)
+        recent_login = AttackLog.query.filter_by(
+            ip_address=ip_address, 
+            endpoint='/login'
+        ).order_by(AttackLog.timestamp.desc()).first()
+        
+        username = 'unknown'
+        if recent_login and recent_login.input_data:
+            try:
+                data = json.loads(recent_login.input_data)
+                username = data.get('username', 'unknown')
+            except:
+                pass
+        
+        # Pass login info to the template to display
+        return render_template('fake_admin.html', username=username)
     
     @app.route('/fake-admin/logs')
     def fake_admin_logs():
@@ -106,7 +131,21 @@ def register_routes(app):
             user_agent=user_agent
         )
         
-        return render_template('fake_admin.html', section='logs')
+        # Get username for display
+        recent_login = AttackLog.query.filter_by(
+            ip_address=ip_address, 
+            endpoint='/login'
+        ).order_by(AttackLog.timestamp.desc()).first()
+        
+        username = 'unknown'
+        if recent_login and recent_login.input_data:
+            try:
+                data = json.loads(recent_login.input_data)
+                username = data.get('username', 'unknown')
+            except:
+                pass
+                
+        return render_template('fake_admin.html', section='logs', username=username)
     
     @app.route('/fake-admin/users')
     def fake_admin_users():
@@ -122,7 +161,21 @@ def register_routes(app):
             user_agent=user_agent
         )
         
-        return render_template('fake_admin.html', section='users')
+        # Get username for display
+        recent_login = AttackLog.query.filter_by(
+            ip_address=ip_address, 
+            endpoint='/login'
+        ).order_by(AttackLog.timestamp.desc()).first()
+        
+        username = 'unknown'
+        if recent_login and recent_login.input_data:
+            try:
+                data = json.loads(recent_login.input_data)
+                username = data.get('username', 'unknown')
+            except:
+                pass
+                
+        return render_template('fake_admin.html', section='users', username=username)
     
     @app.route('/fake-admin/settings')
     def fake_admin_settings():
@@ -138,43 +191,39 @@ def register_routes(app):
             user_agent=user_agent
         )
         
-        return render_template('fake_admin.html', section='settings')
+        # Get username for display
+        recent_login = AttackLog.query.filter_by(
+            ip_address=ip_address, 
+            endpoint='/login'
+        ).order_by(AttackLog.timestamp.desc()).first()
+        
+        username = 'unknown'
+        if recent_login and recent_login.input_data:
+            try:
+                data = json.loads(recent_login.input_data)
+                username = data.get('username', 'unknown')
+            except:
+                pass
+                
+        return render_template('fake_admin.html', section='settings', username=username)
     
     # Real admin dashboard routes
     @app.route('/admin')
     def admin_redirect():
-        """Redirect to admin login"""
-        return redirect(url_for('admin_login'))
-    
-    @app.route('/admin/login', methods=['GET', 'POST'])
-    def admin_login():
-        """Real admin login page"""
-        if request.method == 'POST':
-            username = request.form.get('username')
-            password = request.form.get('password')
-            
-            # Simple admin check (in a real app, use proper authentication)
-            admin = AdminUser.query.filter_by(username=username).first()
-            
-            if admin and admin.check_password(password):
-                session['admin_logged_in'] = True
-                return redirect(url_for('dashboard'))
-            else:
-                flash('Invalid credentials', 'danger')
-                
-        return render_template('admin_login.html')
+        """Redirect to unified login"""
+        return redirect(url_for('login'))
     
     @app.route('/admin/logout')
     def admin_logout():
         """Admin logout"""
         session.pop('admin_logged_in', None)
-        return redirect(url_for('admin_login'))
+        return redirect(url_for('login'))
     
     @app.route('/dashboard')
     def dashboard():
         """Real admin dashboard page"""
         if not session.get('admin_logged_in'):
-            return redirect(url_for('admin_login'))
+            return redirect(url_for('login'))
             
         return render_template('dashboard.html')
     
