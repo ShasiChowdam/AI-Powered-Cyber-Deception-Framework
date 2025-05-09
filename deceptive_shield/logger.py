@@ -37,20 +37,20 @@ def log_interaction(ip_address, endpoint, input_data, user_agent):
             # Update last seen time
             ip_stats.last_seen = datetime.utcnow()
         
-        # Increment counters based on endpoint
+        # Increment counters based on endpoint - handle None values
         if endpoint == '/login':
-            ip_stats.login_attempts += 1
+            ip_stats.login_attempts = (ip_stats.login_attempts or 0) + 1
         elif endpoint == '/query':
-            ip_stats.sql_attempts += 1
+            ip_stats.sql_attempts = (ip_stats.sql_attempts or 0) + 1
         elif '/fake-admin' in endpoint:
-            ip_stats.admin_visits += 1
+            ip_stats.admin_visits = (ip_stats.admin_visits or 0) + 1
             
         # Calculate risk score
         risk_score = analyze_risk(ip_stats, endpoint, input_data)
         
         # Update risk scores
         log_entry.risk_score = risk_score
-        ip_stats.risk_score = max(ip_stats.risk_score, risk_score)
+        ip_stats.risk_score = max(ip_stats.risk_score or 0, risk_score)
         
         # Save to database
         db.session.add(log_entry)
