@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - DeceptiveShield{% endblock %}
+
+{% block body_class %}admin-login-page{% endblock %}
+
+{% block content %}
+<div class="admin-login-container">
+    <div class="admin-login-box">
+        <div class="admin-login-header">
+            <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="DeceptiveShield Logo" class="admin-login-logo">
+            <h1>DeceptiveShield</h1>
+            <p class="admin-login-subtitle">AI-Powered Cyber Deception Framework</p>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="admin-login-form">
+            <form method="POST" action="{{ url_for('admin_login') }}">
+                <div class="form-group mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input type="text" class="form-control" id="username" name="username" placeholder="Enter username" required>
+                    </div>
+                </div>
+                
+                <div class="form-group mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Enter password" required>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">Login to Dashboard</button>
+                </div>
+            </form>
+            
+            <div class="admin-login-footer">
+                <div class="security-message mt-4">
+                    <p class="text-danger"><i class="fas fa-shield-alt"></i> Secured Admin Area</p>
+                    <p class="text-muted small">This is the real admin interface for DeceptiveShield. Unauthorized access is prohibited.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Database Query Tool - DeceptiveShield{% endblock %}
+
+{% block body_class %}query-page{% endblock %}
+
+{% block content %}
+<div class="query-container">
+    <div class="query-box">
+        <div class="query-header">
+            <h1>Enterprise Database Query Tool</h1>
+            <p class="query-subtitle">Internal use only - Access level: Restricted</p>
+        </div>
+        
+        <div class="query-form">
+            <form method="POST" action="{{ url_for('query') }}">
+                <div class="form-group mb-3">
+                    <label for="sql_query" class="form-label">SQL Query</label>
+                    <textarea class="form-control" id="sql_query" name="sql_query" rows="5" placeholder="Enter SQL query here..." required></textarea>
+                    <div class="form-text">Example: SELECT * FROM users WHERE username = 'john'</div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">Execute Query</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="query-results mt-4">
+            {% if error %}
+                <div class="alert alert-danger">
+                    <strong>Error:</strong> {{ error }}
+                </div>
+            {% endif %}
+            
+            {% if result %}
+                <h3>Query Results</h3>
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                {% for key in result[0].keys() %}
+                                <th>{{ key }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in result %}
+                            <tr>
+                                {% for key, value in row.items() %}
+                                <td>{{ value }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="query-info">
+                    <p class="text-muted">Query executed successfully. {{ result|length }} rows returned.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="query-navigation mt-4">
+            <a href="{{ url_for('fake_admin') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Admin</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

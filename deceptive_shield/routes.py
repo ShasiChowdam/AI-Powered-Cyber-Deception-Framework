@@ -1,0 +1,232 @@
+import os
+import json
+import logging
+from datetime import datetime
+from flask import render_template, request, redirect, url_for, session, jsonify, flash
+from deceptive_shield.models import AttackLog, AdminUser
+from deceptive_shield.app import db
+from deceptive_shield.logger import log_interaction
+from deceptive_shield.classifier import analyze_risk, get_attack_type, get_risk_label
+from deceptive_shield.helpers import get_client_ip, is_sql_injection, get_attack_stats
+
+def register_routes(app):
+    @app.route('/')
+    def index():
+        """Redirect to fake login page"""
+        return redirect(url_for('login'))
+
+    @app.route('/login', methods=['GET', 'POST'])
+    def login():
+        """Fake login page to trap attackers"""
+        if request.method == 'POST':
+            username = request.form.get('username', '')
+            password = request.form.get('password', '')
+            
+            # Log the login attempt
+            ip_address = get_client_ip(request)
+            user_agent = request.headers.get('User-Agent', '')
+            
+            log_interaction(
+                ip_address=ip_address,
+                endpoint='/login',
+                input_data=json.dumps({
+                    'username': username,
+                    'password': password
+                }),
+                user_agent=user_agent
+            )
+            
+            # Redirect to fake admin panel (always "succeeds")
+            return redirect(url_for('fake_admin'))
+            
+        return render_template('login.html')
+
+    @app.route('/query', methods=['GET', 'POST'])
+    def query():
+        """Fake SQL injection page"""
+        result = None
+        error = None
+        
+        if request.method == 'POST':
+            sql_query = request.form.get('sql_query', '')
+            ip_address = get_client_ip(request)
+            user_agent = request.headers.get('User-Agent', '')
+            
+            # Check if the query contains SQL injection patterns
+            is_attack = is_sql_injection(sql_query)
+            
+            # Log the interaction
+            log_interaction(
+                ip_address=ip_address,
+                endpoint='/query',
+                input_data=json.dumps({
+                    'sql_query': sql_query,
+                    'is_injection': is_attack
+                }),
+                user_agent=user_agent
+            )
+            
+            # Generate fake response based on query type
+            if is_attack:
+                if "DROP" in sql_query.upper() or "DELETE" in sql_query.upper():
+                    error = "Error 1046: No database selected"
+                elif "UNION" in sql_query.upper():
+                    result = [
+                        {"id": 1, "username": "admin", "email": "admin@example.com"},
+                        {"id": 2, "username": "user1", "email": "user1@example.com"}
+                    ]
+                else:
+                    result = [
+                        {"id": 1, "username": "admin", "email": "admin@example.com"}
+                    ]
+            else:
+                if "SELECT" in sql_query.upper():
+                    result = [{"result": "Query executed successfully. 0 rows returned."}]
+                else:
+                    error = "Error 1064: You have an error in your SQL syntax"
+                    
+        return render_template('query.html', result=result, error=error)
+
+    @app.route('/fake-admin')
+    def fake_admin():
+        """Fake admin panel"""
+        return render_template('fake_admin.html')
+    
+    @app.route('/fake-admin/logs')
+    def fake_admin_logs():
+        """Fake server logs page"""
+        # Log the interaction
+        ip_address = get_client_ip(request)
+        user_agent = request.headers.get('User-Agent', '')
+        
+        log_interaction(
+            ip_address=ip_address,
+            endpoint='/fake-admin/logs',
+            input_data='{}',
+            user_agent=user_agent
+        )
+        
+        return render_template('fake_admin.html', section='logs')
+    
+    @app.route('/fake-admin/users')
+    def fake_admin_users():
+        """Fake user database page"""
+        # Log the interaction
+        ip_address = get_client_ip(request)
+        user_agent = request.headers.get('User-Agent', '')
+        
+        log_interaction(
+            ip_address=ip_address,
+            endpoint='/fake-admin/users',
+            input_data='{}',
+            user_agent=user_agent
+        )
+        
+        return render_template('fake_admin.html', section='users')
+    
+    @app.route('/fake-admin/settings')
+    def fake_admin_settings():
+        """Fake settings page"""
+        # Log the interaction
+        ip_address = get_client_ip(request)
+        user_agent = request.headers.get('User-Agent', '')
+        
+        log_interaction(
+            ip_address=ip_address,
+            endpoint='/fake-admin/settings',
+            input_data='{}',
+            user_agent=user_agent
+        )
+        
+        return render_template('fake_admin.html', section='settings')
+    
+    # Real admin dashboard routes
+    @app.route('/admin')
+    def admin_redirect():
+        """Redirect to admin login"""
+        return redirect(url_for('admin_login'))
+    
+    @app.route('/admin/login', methods=['GET', 'POST'])
+    def admin_login():
+        """Real admin login page"""
+        if request.method == 'POST':
+            username = request.form.get('username')
+            password = request.form.get('password')
+            
+            # Simple admin check (in a real app, use proper authentication)
+            admin = AdminUser.query.filter_by(username=username).first()
+            
+            if admin and admin.check_password(password):
+                session['admin_logged_in'] = True
+                return redirect(url_for('dashboard'))
+            else:
+                flash('Invalid credentials', 'danger')
+                
+        return render_template('admin_login.html')
+    
+    @app.route('/admin/logout')
+    def admin_logout():
+        """Admin logout"""
+        session.pop('admin_logged_in', None)
+        return redirect(url_for('admin_login'))
+    
+    @app.route('/dashboard')
+    def dashboard():
+        """Real admin dashboard page"""
+        if not session.get('admin_logged_in'):
+            return redirect(url_for('admin_login'))
+            
+        return render_template('dashboard.html')
+    
+    @app.route('/api/logs')
+    def api_logs():
+        """API endpoint to get all logs for the dashboard"""
+        if not session.get('admin_logged_in'):
+            return jsonify({"error": "Unauthorized"}), 401
+            
+        # Get logs with pagination
+        page = request.args.get('page', 1, type=int)
+        per_page = request.args.get('per_page', 10, type=int)
+        
+        logs_pagination = AttackLog.query.order_by(AttackLog.timestamp.desc()).paginate(
+            page=page, per_page=per_page, error_out=False)
+        
+        logs = []
+        for log in logs_pagination.items:
+            logs.append({
+                'id': log.id,
+                'ip_address': log.ip_address,
+                'timestamp': log.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
+                'endpoint': log.endpoint,
+                'input_data': log.input_data,
+                'user_agent': log.user_agent,
+                'risk_score': log.risk_score,
+                'attack_type': get_attack_type(log),
+                'risk_label': get_risk_label(log.risk_score)
+            })
+            
+        return jsonify({
+            'logs': logs,
+            'total': logs_pagination.total,
+            'pages': logs_pagination.pages,
+            'current_page': page
+        })
+    
+    @app.route('/api/stats')
+    def api_stats():
+        """API endpoint for dashboard statistics"""
+        if not session.get('admin_logged_in'):
+            return jsonify({"error": "Unauthorized"}), 401
+            
+        stats = get_attack_stats()
+        return jsonify(stats)
+    
+    @app.route('/api/export')
+    def api_export():
+        """API endpoint to export logs as CSV"""
+        if not session.get('admin_logged_in'):
+            return jsonify({"error": "Unauthorized"}), 401
+            
+        # TODO: Implement CSV export functionality
+        # For now, return a sample response
+        return jsonify({"status": "success", "message": "Export functionality not implemented yet"})

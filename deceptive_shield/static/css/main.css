@@ -1,0 +1,340 @@
+:root {
+    --primary-color: #007bff;
+    --secondary-color: #6c757d;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+    
+    --bg-dark: #121212;
+    --bg-darker: #0a0a0a;
+    --bg-lighter: #1e1e1e;
+    
+    --text-light: #f8f9fa;
+    --text-secondary: #adb5bd;
+    
+    --border-color: #2d2d2d;
+}
+
+/* Global Styles */
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+
+/* Gradient Backgrounds */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #2251b5, #007bff);
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, #117a39, #28a745);
+}
+
+.bg-gradient-danger {
+    background: linear-gradient(135deg, #a61c30, #dc3545);
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #107285, #17a2b8);
+}
+
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #d39e00, #ffc107);
+}
+
+/* Cards and UI Elements */
+.card {
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    background-color: var(--bg-lighter);
+}
+
+.card-header {
+    border-bottom: 1px solid var(--border-color);
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+/* Fake Login Page */
+.fake-login-page {
+    background: linear-gradient(135deg, #121212, #1c1c1c);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 15px;
+}
+
+.login-box {
+    background-color: var(--bg-lighter);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    padding: 2rem;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.login-logo {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 1rem;
+}
+
+.login-header h1 {
+    color: var(--text-light);
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.login-footer {
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+/* Fake SQL Query Page */
+.query-page {
+    background: linear-gradient(135deg, #121212, #1c1c1c);
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.query-container {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 15px;
+}
+
+.query-box {
+    background-color: var(--bg-lighter);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    padding: 2rem;
+}
+
+.query-header {
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+}
+
+.query-header h1 {
+    color: var(--text-light);
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.query-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.query-results {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    padding: 1.5rem;
+}
+
+/* Fake Admin Page */
+.fake-admin-page {
+    background-color: var(--bg-dark);
+    min-height: 100vh;
+}
+
+.fake-admin-container {
+    padding: 1rem;
+}
+
+.stat-icon {
+    opacity: 0.8;
+}
+
+.event-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.event-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.event-item:last-child {
+    border-bottom: none;
+}
+
+.event-time {
+    width: 70px;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.event-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+}
+
+.event-details {
+    flex-grow: 1;
+}
+
+.event-title {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.event-desc {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.log-container {
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.log-content {
+    margin: 0;
+    color: #ddd;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+}
+
+/* Real Admin Login Page */
+.admin-login-page {
+    background: linear-gradient(135deg, #121212, #1c1c1c);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 15px;
+}
+
+.admin-login-box {
+    background-color: var(--bg-lighter);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    padding: 2rem;
+}
+
+.admin-login-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.admin-login-logo {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 1rem;
+}
+
+.admin-login-header h1 {
+    color: var(--primary-color);
+    font-size: 1.75rem;
+    margin-bottom: 0.25rem;
+}
+
+.admin-login-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Dashboard Page */
+.dashboard-page {
+    background-color: var(--bg-dark);
+    min-height: 100vh;
+}
+
+.dashboard-container {
+    padding: 1rem;
+}
+
+.stat-cards .card {
+    overflow: hidden;
+}
+
+.stat-cards .card-body {
+    position: relative;
+}
+
+.stat-cards .stat-icon {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    opacity: 0.3;
+}
+
+/* Risk Levels */
+.risk-low {
+    color: var(--success-color) !important;
+}
+
+.risk-medium {
+    color: var(--warning-color) !important;
+}
+
+.risk-high {
+    color: var(--danger-color) !important;
+}
+
+.risk-critical {
+    color: #ff0000 !important;
+    font-weight: bold;
+}
+
+.badge-risk-low {
+    background-color: var(--success-color) !important;
+}
+
+.badge-risk-medium {
+    background-color: var(--warning-color) !important;
+}
+
+.badge-risk-high {
+    background-color: var(--danger-color) !important;
+}
+
+.badge-risk-critical {
+    background-color: #ff0000 !important;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .login-box, .query-box, .admin-login-box {
+        padding: 1.5rem;
+    }
+    
+    .stat-cards .card-title {
+        font-size: 0.9rem;
+    }
+    
+    .stat-cards h2 {
+        font-size: 1.5rem;
+    }
+}
