@@ -89,7 +89,7 @@
         <div class="card bg-dark text-light">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h2>User Management</h2>
-                <button class="btn btn-success btn-sm">Add New User</button>
+                <button class="btn btn-success btn-sm" id="addUserBtn">Add New User</button>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
@@ -115,7 +115,7 @@
                                 <td>2023-07-12 05:43:01</td>
                                 <td>
                                     <div class="btn-group btn-group-sm">
-                                        <button class="btn btn-info btn-sm">Edit</button>
+                                        <button class="btn btn-info btn-sm" data-username="user1">Edit</button>
                                         <button class="btn btn-danger btn-sm">Disable</button>
                                     </div>
                                 </td>
@@ -129,7 +129,7 @@
                                 <td>2023-07-11 14:22:38</td>
                                 <td>
                                     <div class="btn-group btn-group-sm">
-                                        <button class="btn btn-info btn-sm">Edit</button>
+                                        <button class="btn btn-info btn-sm" data-username="user2">Edit</button>
                                         <button class="btn btn-danger btn-sm">Disable</button>
                                     </div>
                                 </td>
@@ -143,7 +143,7 @@
                                 <td>2023-07-10 09:17:05</td>
                                 <td>
                                     <div class="btn-group btn-group-sm">
-                                        <button class="btn btn-info btn-sm">Edit</button>
+                                        <button class="btn btn-info btn-sm" data-username="admin">Edit</button>
                                         <button class="btn btn-success btn-sm">Enable</button>
                                     </div>
                                 </td>
@@ -153,6 +153,42 @@
                 </div>
             </div>
         </div>
+
+        <!-- Fake Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-light">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editUserModalLabel">Edit User</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="editUserForm">
+          <div class="mb-3">
+            <label for="editUsername" class="form-label">Username</label>
+            <input type="text" class="form-control" id="editUsername" value="user1" disabled>
+          </div>
+          <div class="mb-3">
+            <label for="editEmail" class="form-label">Email</label>
+            <input type="email" class="form-control" id="editEmail" value="user1@example.com">
+          </div>
+          <div class="mb-3">
+            <label for="editRole" class="form-label">Role</label>
+            <select class="form-select" id="editRole">
+              <option>Standard User</option>
+              <option>Administrator</option>
+            </select>
+          </div>
+          <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+
     
     {% elif section == 'settings' %}
         <div class="card bg-dark text-light">
@@ -508,4 +544,137 @@
     });
 </script>
 {% endif %}
+
+
+   <script>
+let currentEditRow = null;
+const tableBody = document.querySelector('table tbody');
+
+// ✅ Function to log to /log-ui-action
+function logUIAction(data) {
+  fetch('/log-ui-action', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+}
+
+// ✅ Global listener for all button clicks inside the user table
+tableBody.addEventListener('click', function(e) {
+  const button = e.target;
+
+  // 🎯 Edit button
+  if (button.classList.contains('edit-btn')) {
+    const row = button.closest('tr');
+    const username = row.children[1].textContent.trim();
+    const email = row.children[2].textContent.trim();
+    const role = row.children[3].textContent.trim();
+
+    document.getElementById('editUsername').value = username;
+    document.getElementById('editEmail').value = email;
+    document.getElementById('editRole').value = role;
+
+    currentEditRow = row;
+    const modal = new bootstrap.Modal(document.getElementById('editUserModal'));
+    modal.show();
+  }
+
+  // 🎯 Toggle Status button
+  if (button.classList.contains('toggle-status-btn')) {
+    const row = button.closest('tr');
+    const badge = row.children[4].querySelector('.badge');
+    const isActive = badge.classList.contains('bg-success');
+
+    if (isActive) {
+      badge.classList.remove('bg-success');
+      badge.classList.add('bg-danger');
+      badge.textContent = 'Inactive';
+      button.textContent = 'Enable';
+      button.classList.remove('btn-danger');
+      button.classList.add('btn-success');
+    } else {
+      badge.classList.remove('bg-danger');
+      badge.classList.add('bg-success');
+      badge.textContent = 'Active';
+      button.textContent = 'Disable';
+      button.classList.remove('btn-success');
+      button.classList.add('btn-danger');
+    }
+
+    logUIAction({
+      action: 'toggle_status',
+      username: row.children[1].textContent.trim(),
+      new_status: badge.textContent.trim()
+    });
+
+    showFakeResponse(button);
+  }
+});
+
+// ✅ Modal Save
+document.getElementById('editUserForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+
+  const email = document.getElementById('editEmail').value;
+  const role = document.getElementById('editRole').value;
+  const username = document.getElementById('editUsername').value;
+
+  if (currentEditRow) {
+    currentEditRow.children[2].textContent = email;
+    currentEditRow.children[3].textContent = role;
+
+    logUIAction({
+      action: 'edit_user',
+      username: username,
+      new_email: email,
+      new_role: role
+    });
+  }
+
+  bootstrap.Modal.getInstance(document.getElementById('editUserModal')).hide();
+  showFakeResponse(this.querySelector('button[type="submit"]'));
+  currentEditRow = null;
+});
+
+// ✅ Add New User
+document.getElementById('addUserBtn').addEventListener('click', () => {
+  const newId = tableBody.children.length + 1;
+  const username = `user${newId}`;
+  const email = `${username}@example.com`;
+
+  const newRow = document.createElement('tr');
+  newRow.innerHTML = `
+    <td>${newId}</td>
+    <td>${username}</td>
+    <td>${email}</td>
+    <td>Standard User</td>
+    <td><span class="badge bg-success">Active</span></td>
+    <td>2023-11-13 14:10:00</td>
+    <td>
+      <div class="btn-group btn-group-sm">
+        <button class="btn btn-info btn-sm edit-btn">Edit</button>
+        <button class="btn btn-danger btn-sm toggle-status-btn">Disable</button>
+      </div>
+    </td>
+  `;
+
+  tableBody.appendChild(newRow);
+
+  logUIAction({
+    action: 'add_user',
+    username: username,
+    email: email,
+    role: 'Standard User'
+  });
+
+  showFakeResponse(document.getElementById('addUserBtn'));
+});
+</script>
+
+
+
+
+
+
+
 {% endblock %}

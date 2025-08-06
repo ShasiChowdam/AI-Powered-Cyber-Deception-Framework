@@ -25,17 +25,30 @@ def register_routes(app):
             # Log the login attempt
             ip_address = get_client_ip(request)
             user_agent = request.headers.get('User-Agent', '')
-            
-            log_interaction(
-                ip_address=ip_address,
-                endpoint='/login',
-                input_data=json.dumps({
-                    'username': username,
-                    'password': password
-                }),
-                user_agent=user_agent
-            )
-            
+
+            # Check if this is a valid admin login
+            admin = AdminUser.query.filter_by(username=username).first()
+
+            # Only log if not valid admin login
+            is_admin = admin and admin.check_password(password)
+
+            if not is_admin:
+                log_interaction(
+                    ip_address=ip_address,
+                    endpoint='/login',
+                    input_data=json.dumps({
+                        'username': username,
+                        'password': password
+                    }),
+                    user_agent=user_agent
+                )
+
+            if is_admin:
+                session['admin_logged_in'] = True
+                return render_template('redirect_dashboard.html')
+            else:
+                return redirect(url_for('fake_admin'))
+
             # Check if this is a valid admin login
             admin = AdminUser.query.filter_by(username=username).first()
             
@@ -176,7 +189,21 @@ def register_routes(app):
                 pass
                 
         return render_template('fake_admin.html', section='users', username=username)
-    
+
+    @app.route('/log-ui-action', methods=['POST'])
+    def log_ui_action():
+        data = request.get_json()
+        ip_address = get_client_ip(request)
+        user_agent = request.headers.get('User-Agent', '')
+
+        log_interaction(
+            ip_address=ip_address,
+            endpoint='/admin-panel/users-action',
+            input_data=json.dumps(data),
+            user_agent=user_agent
+        )
+        return jsonify({"status": "logged"})
+
     @app.route('/admin-panel/settings')
     def fake_admin_settings():
         """Settings page (honeypot)"""

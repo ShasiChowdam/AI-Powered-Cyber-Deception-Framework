@@ -16,7 +16,7 @@ class AttackLog(db.Model):
     input_data = db.Column(db.Text, nullable=True)
     user_agent = db.Column(db.Text, nullable=True)
     risk_score = db.Column(db.Float, default=0.0)
-    
+
     def __repr__(self):
         return f'<AttackLog {self.id} from {self.ip_address} at {self.timestamp}>'
 
